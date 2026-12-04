@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Волны — демо 3D-фона</title>
+<meta name="description" content="Демо живого 3D-фона: медленное поле дюн в терракотово-каменной палитре. three.js, WebGPU с фолбэком на WebGL2, пауза и reduced-motion.">
+<meta name="theme-color" content="#F4EFE7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238A5A3B'/%3E%3Cpath d='M7 20c3-4 6-4 9 0s6 4 9 0' fill='none' stroke='%23F4EFE7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Golos+Text:wght@400;600&display=swap">
+<style>
+:root {
+  --paper: #F4EFE7; --paper-2: #EDE6DA; --ink: #22201D; --ink-2: #4A463F; --muted: #6B655C;
+  --accent: #8A5A3B; --accent-2: #75492F; --accent-ink: #FBF8F2; --focus: #7A4A2E;
+  --green: #3F4A3C; --on-green: #C9C4B8;
+  --font-display: "Lora", Georgia, "Times New Roman", serif;
+  --font-body: "Golos Text", system-ui, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--font-body); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+.scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.frame { position: relative; z-index: 2; min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; padding: clamp(20px, 4vw, 48px); pointer-events: none; }
+.frame > * { pointer-events: auto; }
+.intro { align-self: start; max-width: 30rem; }
+.intro p { margin: 0; }
+.wordmark { font: 600 1rem/1.2 var(--font-display); letter-spacing: 0; }
+h1 { margin: clamp(28px, 6vh, 64px) 0 12px; font: 600 clamp(2.25rem, 5vw, 3.5rem)/1.08 var(--font-display); letter-spacing: -0.02em; max-width: 14ch; }
+.lede { color: var(--ink-2); max-width: 40ch; }
+.tech { margin-top: 10px; font-size: 0.875rem; color: var(--muted); max-width: 44ch; }
+.bar { display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+.actions { display: flex; gap: 10px; }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--paper); font: 600 16px/1 var(--font-body); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color 180ms ease-out, border-color 180ms ease-out; }
+.btn:hover { background: #38342e; border-color: #38342e; }
+.btn:active { transform: translateY(1px); }
+.btn--quiet { background: transparent; color: var(--ink); border-color: var(--muted); }
+.btn--quiet:hover { background: rgba(34, 32, 29, 0.06); border-color: var(--ink-2); }
+.status { padding: 6px 12px; border-radius: 8px; background: color-mix(in oklab, var(--paper) 88%, transparent); color: var(--ink-2); font-size: 0.875rem; min-height: 1lh; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
+
+<div class="frame">
+  <div class="intro">
+    <p class="wordmark">Выгодная недвижимость, демо фона</p>
+    <h1>Поле дюн в палитре Дона</h1>
+    <p class="lede">Тёплый песок под низким солнцем: длинные мягкие волны и тень в низинах. Без неона и свечения.</p>
+    <p class="tech">three.js и WebGPU (фолбэк на WebGL2). Движение останавливается кнопкой и при reduced-motion; вкладка без фокуса не тратит кадры.</p>
+  </div>
+  <div class="bar">
+    <p class="status" id="status" role="status">Сцена загружается, компиляция на видеокарте…</p>
+    <div class="actions">
+      <a class="btn btn--quiet" href="index.html">К лендингу</a>
+      <button class="btn" type="button" id="toggle" aria-pressed="false">Пауза</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { positionLocal, color, uniform, float, vec2, vec3, mix, smoothstep, normalize, sin, abs, max, mx_noise_float, mx_fractal_noise_float } from 'three/tsl';
+
+const PAPER = 0xf4efe7;
+const SUNLIGHT = 0xffe7c4;
+const SKYFILL = 0xf4efe7;
+const GROUNDFILL = 0x4a3a2c;
+
+const canvas = document.getElementById('scene');
+const status = document.getElementById('status');
+const toggle = document.getElementById('toggle');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let renderer, scene, camera, uTime, playing = true;
+
+/* Высота: максимально гладкие длинные волны.
+   Всё считается на видеокарте; t — наше время с паузой. */
+function duneHeight(x, y, t) {
+  const drift = vec2(t.mul(0.05), t.mul(0.035));
+  const base = mx_fractal_noise_float(vec2(x, y).mul(0.07).add(drift), 2, 2.0, 0.5).mul(1.3);
+  const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(1.4))).mul(0.24);
+  return base.add(mid);
+}
+
+async function init() {
+  renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  await renderer.init();
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(PAPER);
+  scene.fog = new THREE.Fog(PAPER, 13, 31);
+
+  camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 120);
+  camera.position.set(0, 3.1, 15.5);
+  camera.lookAt(0, 0.3, 0);
+
+  /* Низкое тёплое солнце против ветра: гребни горят, склоны уходят в тень */
+  const sun = new THREE.DirectionalLight(SUNLIGHT, 3.4);
+  sun.position.set(-11, 4.6, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -34; sun.shadow.camera.right = 34;
+  sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 60;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.6;
+  scene.add(sun);
+  scene.add(new THREE.HemisphereLight(SKYFILL, GROUNDFILL, 0.6));
+  const lift = new THREE.DirectionalLight(0xe6e0d2, 0.55);
+  lift.position.set(9, 3.2, 9);
+  scene.add(lift);
+
+  uTime = uniform(14);
+
+  const geo = new THREE.PlaneGeometry(76, 40, 340, 190);
+  const eps = 0.16;
+  const x = positionLocal.x, y = positionLocal.y;
+  const h = duneHeight(x, y, uTime);
+  const hx2 = duneHeight(x.add(eps), y, uTime);
+  const hy2 = duneHeight(x, y.add(eps), uTime);
+  const dx = hx2.sub(h).div(eps), dy = hy2.sub(h).div(eps);
+  const n = normalize(vec3(dx.negate(), dy.negate(), float(1)));
+
+  const grain = mx_noise_float(vec2(x, y).mul(4.2).add(vec2(uTime.mul(0.16), uTime.mul(0.11)))).mul(0.02);
+
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.94, metalness: 0 });
+  mat.positionNode = positionLocal.add(vec3(0, 0, h));
+  mat.normalNode = n;
+  const shade = smoothstep(float(-1.1), float(1.15), h);
+  const sand = mix(mix(color(0x8f5f42), color(0xc7996e), shade), color(0xe9cda6), smoothstep(float(0.8), float(1.5), h));
+  mat.colorNode = sand.mul(grain.add(float(1)));
+
+  const dunes = new THREE.Mesh(geo, mat);
+  dunes.rotation.x = -Math.PI / 2;
+  dunes.position.y = -1.25;
+  dunes.castShadow = true;
+  dunes.receiveShadow = true;
+  scene.add(dunes);
+
+  status.textContent = (renderer.backend && renderer.backend.isWebGPUBackend)
+    ? 'WebGPU: волны идут на видеокарте.'
+    : 'WebGL2-фолбэк: волны идут, WebGPU недоступен.';
+  if (reduced) {
+    renderer.render(scene, camera);
+    status.textContent += ' Анимация выключена настройкой системы.';
+    playing = false;
+    toggle.hidden = true;
+  } else {
+    renderer.setAnimationLoop(tick);
+  }
+}
+
+let last = performance.now();
+function tick() {
+  const now = performance.now();
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+  uTime.value += dt * (playing ? 1 : 0);
+  renderer.render(scene, camera);
+}
+
+toggle.addEventListener('click', () => {
+  playing = !playing;
+  toggle.setAttribute('aria-pressed', String(!playing));
+  toggle.textContent = playing ? 'Пауза' : 'Пуск';
+  status.textContent = playing ? 'Волны идут.' : 'Волны на паузе. Кадр на месте.';
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!renderer) return;
+  if (document.hidden) renderer.setAnimationLoop(null);
+  else if (!reduced) { last = performance.now(); renderer.setAnimationLoop(tick); }
+});
+
+addEventListener('resize', () => {
+  if (!renderer || !camera) return;
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if (!playing || reduced) renderer.render(scene, camera);
+});
+
+init().catch((err) => {
+  status.textContent = 'Сцена не запустилась: ' + (err && err.message ? err.message : err) + '. Демо-страница, без сборки.';
+  console.error(err);
+});
+</script>
+</body>
+</html>

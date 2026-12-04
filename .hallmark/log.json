@@ -1,0 +1,20 @@
+[
+ {
+  "shape": "split-form-hero + rows + steps + grid-lots + districts-table + about + faq + dark-band",
+  "theme": "Тёплый камень Дона (by request)",
+  "axes": "тёплый камень/Lora/терракота",
+  "hero": "сплит: оффер и форма подбора (район, бюджет, телефон) слева, фото новостроек Левенцовки справа",
+  "nav": "edge-aligned: wordmark, телефон, одна кнопка",
+  "footer": "тёмно-зелёная зона: контакты, демо-дисклеймер, кредиты Wikimedia",
+  "imagery": "photographs 2, реальные кадры Ростова с Commons, помечены демо",
+  "photos": ["leventsovka-1920", "don-embankment-960"],
+  "entry": "демо-лендинг риэлтора Выгодная недвижимость, Ростов-на-Дону",
+  "fingerprint": "form-in-hero/rows-services/ol-steps/3-lots/table-districts/about-split/faq-side/dark-band-close",
+  "sections": ["hero+form", "с чем помогаю", "как проходит работа", "объекты", "районы", "обо мне", "вопросы", "финал+подвал"],
+  "signature": "форма подбора из трёх вопросов в hero",
+  "waived": ["59", "65"],
+  "prompt": "демо-лендинг для частного риэлтора в Ростове-на-Дону, антивидуманный бриф",
+  "date": "2026-12-04",
+  "mode": "build"
+ }
+]

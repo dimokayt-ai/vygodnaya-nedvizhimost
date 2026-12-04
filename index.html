@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выгодная недвижимость, риэлтор в Ростове-на-Дону</title>
+<meta name="description" content="Подбор, продажа и обмен жилья в Ростове-на-Дону, Батайске и Аксае. Документы проверяю до задатка, помогаю с ипотекой, торгуюсь. Демо-страница: данные условные.">
+<link rel="canonical" href="https://dimokayt-ai.github.io/vygodnaya-nedvizhimost/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Выгодная недвижимость">
+<meta property="og:title" content="Выгодная недвижимость, риэлтор в Ростове-на-Дону">
+<meta property="og:description" content="Подбор, продажа и обмен жилья в Ростове-на-Дону, Батайске и Аксае. Проверка документов до задатка, помощь с ипотекой. Демо-страница.">
+<meta property="og:url" content="https://dimokayt-ai.github.io/vygodnaya-nedvizhimost/">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://dimokayt-ai.github.io/vygodnaya-nedvizhimost/img/leventsovka-1920.jpg">
+<meta name="theme-color" content="#F4EFE7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238A5A3B'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' font-weight='600' fill='%23F4EFE7' text-anchor='middle'%3EВ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Golos+Text:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
+<script>
+/* Интро вооружается до первой отрисовки: без JS, для вернувшихся и при reduced-motion — не показываем */
+(function () {
+  try {
+    if (sessionStorage.getItem('intro-seen')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('intro-arm');
+  } catch (e) {}
+})();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "RealEstateAgent",
+  "name": "Выгодная недвижимость",
+  "url": "https://dimokayt-ai.github.io/vygodnaya-nedvizhimost/",
+  "telephone": "+7 900 000-00-00",
+  "address": { "@type": "PostalAddress", "addressLocality": "Ростов-на-Дону", "addressCountry": "RU" },
+  "areaServed": ["Ростов-на-Дону", "Батайск", "Аксай", "Азов"],
+  "description": "Подбор, продажа и обмен жилья в Ростове-на-Дону и области. Проверка юридической чистоты до задатка."
+}
+</script>
+</head>
+<body>
+<div class="intro-veil" id="intro" aria-hidden="true">
+  <p class="intro__brand">Выгодная недвижимость</p>
+  <span class="intro__rule"></span>
+</div>
+<canvas id="site-waves" aria-hidden="true"></canvas>
+<a class="skip" href="#main">К содержанию</a>
+
+<header class="site-head">
+  <div class="container site-head__in">
+    <a class="brand" href="/" aria-label="Выгодная недвижимость, на главную">Выгодная недвижимость</a>
+    <a class="site-head__phone" href="tel:+79000000000">+7 (900) 000-00-00</a>
+    <a class="btn site-head__cta" href="#podbor"><span>Подобрать</span><span class="site-head__cta-full">&nbsp;квартиру</span></a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__in">
+      <div class="hero__text">
+        <h1 id="hero-title">Квартиры в Ростове без переплат и сюрпризов</h1>
+        <p class="hero__lead">Подбор, продажа и обмен жилья в Ростове-на-Дону, Батайске и Аксае. Документы проверяю до задатка, а о минусах квартиры говорю раньше, чем о плюсах.</p>
+        <form id="podbor" class="form" data-endpoint="" novalidate>
+          <div class="form__grid">
+            <div class="field">
+              <label for="f-rayon">Район</label>
+              <select id="f-rayon" name="rayon">
+                <option value="" selected>Пока не выбрал(а)</option>
+                <option value="Центр">Центр</option>
+                <option value="Левенцовка">Левенцовка</option>
+                <option value="Западный">Западный</option>
+                <option value="Батайск">Батайск</option>
+                <option value="Аксай">Аксай</option>
+                <option value="Другое">Другой район или область</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-budget">Бюджет или задача</label>
+              <select id="f-budget" name="budget">
+                <option value="" selected>Пока не определился(ась)</option>
+                <option value="до 5 млн">До 5 млн ₽</option>
+                <option value="5–8 млн">От 5 до 8 млн ₽</option>
+                <option value="8–12 млн">От 8 до 12 млн ₽</option>
+                <option value="12+ млн">От 12 млн ₽</option>
+                <option value="продажа">Продаю или меняю</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-tel">Телефон</label>
+              <input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" required>
+            </div>
+            <div class="field field--submit">
+              <button class="btn" type="submit">Подобрать квартиру</button>
+            </div>
+          </div>
+          <p class="form__help" id="podbor-help" aria-live="polite">Демо: форма пока никуда не отправляет данные.</p>
+        </form>
+        <p class="hero__call">Или позвоните: <a href="tel:+79000000000">+7 (900) 000-00-00</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" aria-labelledby="services-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="services-title">С чем помогаю</h2>
+      </div>
+      <ul class="services__list">
+        <li>
+          <h3>Купить</h3>
+          <p>Соберу варианты под бюджет и район, проверю каждый и проведу сделку до регистрации права.</p>
+        </li>
+        <li>
+          <h3>Продать</h3>
+          <p>Оценю квартиру по реальным сделкам соседних домов, подготовлю документы и найду покупателя.</p>
+        </li>
+        <li>
+          <h3>Обменять</h3>
+          <p>Сведу продажу и покупку в одну цепочку, чтобы вы не застряли между двумя сделками.</p>
+        </li>
+        <li>
+          <h3>Ипотека</h3>
+          <p>Посчитаю платёж заранее, соберу документы и провожу заявку до одобрения банка.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="steps" aria-labelledby="steps-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="steps-title">Как проходит работа</h2>
+        <p class="head__line">Один сценарий, без «созвонимся по ходу»: в конце каждого шага понятно, что дальше.</p>
+      </div>
+      <ol class="steps__list">
+        <li>
+          <h3>Заявка</h3>
+          <p>Оставляете район, бюджет и телефон. Обговариваем задачу и формат поиска.</p>
+        </li>
+        <li>
+          <h3>Подборка</h3>
+          <p>Присылаю от пяти до семи проверенных вариантов, у каждого перечислены плюсы и минусы.</p>
+        </li>
+        <li>
+          <h3>Выезд</h3>
+          <p>Смотрим объекты вместе. Я показываю и недостатки, чтобы решение принималось с полными данными.</p>
+        </li>
+        <li>
+          <h3>Сделка</h3>
+          <p>Проверяю документы, готовлю договор и расчёты, на связи до регистрации.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="lots" aria-labelledby="lots-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="lots-title">Объекты</h2>
+        <p class="head__line">Демо-объекты: параметры условные. Реальную подборку пришлю после разговора.</p>
+      </div>
+      <div class="lots__grid">
+        <article class="lot">
+          <h3>Двухкомнатная в Левенцовке</h3>
+          <dl>
+            <div><dt>Площадь</dt><dd>54 м²</dd></div>
+            <div><dt>Этаж</dt><dd>5 из 14</dd></div>
+            <div><dt>Статус</dt><dd>новостройка, сдача в IV кв. 2026</dd></div>
+          </dl>
+          <p class="lot__price">5,4 млн ₽</p>
+        </article>
+        <article class="lot">
+          <h3>Студия в Западном</h3>
+          <dl>
+            <div><dt>Площадь</dt><dd>26 м²</dd></div>
+            <div><dt>Этаж</dt><dd>7 из 17</dd></div>
+            <div><dt>Статус</dt><dd>новостройка, эскроу-счёт</dd></div>
+          </dl>
+          <p class="lot__price">3,1 млн ₽</p>
+        </article>
+        <article class="lot">
+          <h3>Дом в Батайске</h3>
+          <dl>
+            <div><dt>Площадь</dt><dd>90 м²</dd></div>
+            <div><dt>Участок</dt><dd>4 сот.</dd></div>
+            <div><dt>Статус</dt><dd>вторичка, один собственник</dd></div>
+          </dl>
+          <p class="lot__price">6,8 млн ₽</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="districts" aria-labelledby="districts-title">
+    <div class="container">
+      <div class="head">
+        <h2 id="districts-title">Районы</h2>
+      </div>
+      <table>
+        <thead>
+          <tr><th scope="col">Район</th><th scope="col">Чем отличается</th><th scope="col">Ориентир, тыс ₽ за м²</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="d-name">Центр</td><td class="d-desc">Старый фонд и редкие новостройки, дороже всех</td><td class="num d-price">от 160 до 220</td></tr>
+          <tr><td class="d-name">Левенцовка</td><td class="d-desc">Массовые новостройки, свои школы и парки внутри</td><td class="num d-price">от 115 до 140</td></tr>
+          <tr><td class="d-name">Западный</td><td class="d-desc">Зелёный жилмассив, много вторички 70-х и 90-х</td><td class="num d-price">от 120 до 150</td></tr>
+          <tr><td class="d-name">Батайск</td><td class="d-desc">Пригород со своей новостройкой, заметно дешевле Ростова</td><td class="num d-price">от 100 до 125</td></tr>
+          <tr><td class="d-name">Аксай</td><td class="d-desc">Город-спутник у трассы М-4, дома и новые кварталы</td><td class="num d-price">от 110 до 135</td></tr>
+        </tbody>
+      </table>
+      <p class="districts__note">Диапазоны демо: ориентир по открытым данным, не оффер. Точную цену под ваш бюджет назову после разговора.</p>
+    </div>
+  </section>
+
+  <section class="about" aria-labelledby="about-title">
+    <div class="container about__in">
+      <div class="about__text">
+        <h2 id="about-title">Обо мне</h2>
+        <p class="about__name">Меня зовут <span class="fill" data-fill="имя">имя появится после ответа клиента</span>, работаю с жильём в Ростове-на-Дону и области.</p>
+        <ul class="about__facts">
+          <li>Документы проверяю сам: выписки ЕГРН, история переходов права, прописанные и долги. До задатка, а не после.</li>
+          <li>Веду сделки в Центре, Левенцовке, Западном, Батайске и Аксае, работаю и с Азовом.</li>
+          <li>Помогаю с ипотекой: расчёт платежа, сбор документов, сопровождение заявки до одобрения.</li>
+        </ul>
+      </div>
+      <figure class="photo about__photo">
+        <div class="slot" data-slot="about" data-alt="Фотография риэлтора от клиента">
+          <img src="img/don-embankment-960.jpg" sizes="(min-width: 60rem) 38vw, 100vw"
+               width="2560" height="1440" alt="Набережная Дона, вид с левого берега"
+               loading="lazy" style="object-position: 50% 50%">
+        </div>
+        <figcaption>Демо-изображение: набережная Дона, вид с левого берега</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="faq-title">
+    <div class="container faq__in">
+      <div class="head head--side">
+        <h2 id="faq-title">Вопросы покупателей</h2>
+      </div>
+      <div class="faq__list">
+        <details>
+          <summary>Нужен ли аванс до просмотра объектов?</summary>
+          <p>До подбора аванс не нужен. Задаток появляется только на конкретном объекте, и я проверяю его документы до передачи денег.</p>
+        </details>
+        <details>
+          <summary>Как проверяете юридическую чистоту?</summary>
+          <p>Выписка ЕГРН, история переходов права, прописанные и долги. Для новостроек ещё статус застройщика и эскроу-счёт.</p>
+        </details>
+        <details>
+          <summary>Помогаете с ипотекой?</summary>
+          <p>Да: считаем платёж до заявки, собираю документы и сопровождаю до одобрения и оценки объекта.</p>
+        </details>
+        <details>
+          <summary>Будет ли торг?</summary>
+          <p>На вторичке торг уместен почти всегда. Готовлю аргументы: состояние дома, цены соседних продаж, сроки.</p>
+        </details>
+        <details>
+          <summary>Сколько стоит услуга?</summary>
+          <p>Комиссию оговариваем до начала работы и пишем в договоре. Доплат в конце сделки нет.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="finale" aria-labelledby="finale-title">
+    <div class="container finale__in">
+      <div class="finale__main">
+        <h2 id="finale-title">Расскажите, что ищете</h2>
+        <p class="finale__lead">Один звонок, и я пойму, куда смотреть. Без колл-центра и автообзвонов.</p>
+        <form class="form form--row" data-endpoint="" novalidate>
+          <div class="field">
+            <label for="f-tel-2">Телефон</label>
+            <input id="f-tel-2" name="tel" type="tel" inputmode="tel" autocomplete="tel" required>
+          </div>
+          <button class="btn" type="submit">Перезвоните мне</button>
+          <p class="form__help" aria-live="polite">Демо: форма пока никуда не отправляет данные.</p>
+        </form>
+        <p class="finale__time">Отвечаю сам, <span class="fill" data-fill="время ответа">в течение N часов</span>.</p>
+      </div>
+      <div class="finale__contacts">
+        <p class="finale__phone"><a href="tel:+79000000000">+7 (900) 000-00-00</a></p>
+        <p><a href="https://wa.me/79000000000">Написать в WhatsApp</a></p>
+        <p class="finale__area">Ростов-на-Дону, Батайск, Аксай, Азов</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="container">
+    <p>Демо-версия. Объекты, цены, телефон и имя условные: заменю их на данные клиента после его ответов.</p>
+    <p class="site-foot__credits">Фотографии: <a href="https://commons.wikimedia.org/wiki/File:Leventsovka,_Apartment_buildings,_Rostov-on-Don,_Russia.jpg">Vyacheslav Argenberg</a> (CC BY 4.0), <a href="https://commons.wikimedia.org/wiki/File:Rostov_embankment_2021.jpg">Lobotras</a> (CC BY-SA 4.0), Wikimedia Commons</p>
+    <p>© 2026 «Выгодная недвижимость»</p>
+  </div>
+</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
+    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { positionLocal, color, uniform, float, vec2, vec3, mix, smoothstep, normalize, mx_noise_float, mx_fractal_noise_float } from 'three/tsl';
+
+/* Живой фон сайта: мягкие волны в палитре Дона.
+   Фолбэк честный: без WebGPU/WebGL или при reduced-motion остаётся спокойная бумага. */
+async function siteWaves() {
+  const canvas = document.getElementById('site-waves');
+  if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  await renderer.init();
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf4efe7);
+  scene.fog = new THREE.Fog(0xf4efe7, 13, 30);
+
+  const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 80);
+  camera.position.set(0, 3.2, 14.5);
+  camera.lookAt(0, 0.3, 0);
+
+  const sun = new THREE.DirectionalLight(0xffe7c4, 3.0);
+  sun.position.set(-10, 4.4, 7);
+  scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xf4efe7, 0x4a3a2c, 0.65));
+  const lift = new THREE.DirectionalLight(0xe6e0d2, 0.5);
+  lift.position.set(8, 2.6, 9);
+  scene.add(lift);
+
+  const uTime = uniform(14);
+  const height = (x, y, t) => {
+    const drift = vec2(t.mul(0.05), t.mul(0.035));
+    const base = mx_fractal_noise_float(vec2(x, y).mul(0.07).add(drift), 2, 2.0, 0.5).mul(1.25);
+    const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(1.4))).mul(0.22);
+    return base.add(mid);
+  };
+
+  const geo = new THREE.PlaneGeometry(72, 38, 280, 160);
+  const eps = 0.16;
+  const x = positionLocal.x, y = positionLocal.y;
+  const h = height(x, y, uTime);
+  const hx2 = height(x.add(eps), y, uTime);
+  const hy2 = height(x, y.add(eps), uTime);
+  const dx = hx2.sub(h).div(eps), dy = hy2.sub(h).div(eps);
+
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.94, metalness: 0 });
+  mat.positionNode = positionLocal.add(vec3(0, 0, h));
+  mat.normalNode = normalize(vec3(dx.negate(), dy.negate(), float(1)));
+  const shade = smoothstep(float(-1.0), float(1.1), h);
+  const sand = mix(mix(color(0x8f5f42), color(0xc7996e), shade), color(0xe9cda6), smoothstep(float(0.7), float(1.3), h));
+  mat.colorNode = sand;
+
+  const sea = new THREE.Mesh(geo, mat);
+  sea.rotation.x = -Math.PI / 2;
+  sea.position.y = -1.2;
+  scene.add(sea);
+
+  let last = performance.now();
+  const tick = () => {
+    const now = performance.now();
+    uTime.value += Math.min((now - last) / 1000, 0.05);
+    last = now;
+    renderer.render(scene, camera);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    renderer.setAnimationLoop(document.hidden ? null : tick);
+    if (!document.hidden) last = performance.now();
+  });
+
+  renderer.setAnimationLoop(tick);
+  document.documentElement.classList.add('has-waves');
+  return true;
+}
+
+siteWaves().catch((e) => { console.warn('Живой фон не запустился, остаётся бумага:', e && e.message ? e.message : e); });
+</script>
+<script>
+/* Интро и один скролл-акцент. Занавес: бренд, линейка, подъём — около 1,35 с. Кап 2 с даже без GSAP. */
+(function () {
+  var veil = document.getElementById('intro');
+  var armed = veil && document.documentElement.classList.contains('intro-arm');
+  if (!armed) return;
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+    if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
+  }
+  function plainOpen() {
+    veil.style.transition = 'opacity 300ms ease-out';
+    veil.style.opacity = '0';
+    setTimeout(finish, 320);
+  }
+  var failsafe = setTimeout(function () {
+    if (done) return;
+    if (window.gsap) { gsap.killTweensOf([veil, '.intro__brand', '.intro__rule']); }
+    plainOpen();
+  }, 1250);
+
+  function play() {
+    if (done) return;
+    if (!window.gsap) { plainOpen(); return; }
+    gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: finish })
+      .from('.intro__brand', { opacity: 0, y: 14, duration: 0.4 })
+      .from('.intro__rule', { scaleX: 0, duration: 0.45, ease: 'power2.inOut' }, '-=0.2')
+      .to(veil, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power3.inOut' }, '-=0.15');
+  }
+  Promise.race([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise(function (r) { setTimeout(r, 350); })
+  ]).then(play);
+
+  /* Панели секций всплывают один раз — единственный скролл-акцент страницы */
+  window.addEventListener('DOMContentLoaded', function () {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+    var panels = '.services .container, .steps .container, .lots .container, .districts .container, .about .container, .faq .container';
+    gsap.set(panels, { opacity: 0, y: 24 });
+    ScrollTrigger.batch(panels, {
+      start: 'top 88%', once: true,
+      onEnter: function (batch) { gsap.to(batch, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out', stagger: 0.12, overwrite: true }); }
+    });
+  });
+})();
+</script>
+<script>
+document.querySelectorAll('input[type="tel"]').forEach(function (input) {
+  input.addEventListener('input', function () {
+    var d = input.value.replace(/\D/g, '');
+    if (!d) { input.value = ''; return; }
+    if (d[0] === '8') { d = '7' + d.slice(1); }
+    if (d[0] !== '7') { d = '7' + d; }
+    d = d.slice(0, 11);
+    var out = '+7';
+    if (d.length > 1) { out += ' (' + d.slice(1, 4); }
+    if (d.length >= 5) { out += ') ' + d.slice(4, 7); }
+    if (d.length >= 8) { out += '-' + d.slice(7, 9); }
+    if (d.length >= 10) { out += '-' + d.slice(9, 11); }
+    input.value = out;
+  });
+});
+
+document.querySelectorAll('form[data-endpoint]').forEach(function (form) {
+  var tel = form.querySelector('input[type="tel"]');
+  var help = form.querySelector('.form__help');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var digits = tel.value.replace(/\D/g, '');
+    var ok = digits.length === 11;
+    tel.toggleAttribute('aria-invalid', !ok);
+    tel.setAttribute('aria-describedby', 'help-note');
+    help.id = help.id || 'help-note';
+    if (!ok) {
+      help.textContent = 'Проверьте номер: нужно 11 цифр, например +7 (900) 123-45-67.';
+      tel.focus();
+      return;
+    }
+    help.textContent = 'Ничего не отправлено: это демо-страница, форма не подключена к серверу.';
+  });
+});
+
+window.hallmarkSlots = function (map) {
+  for (var k in map) {
+    var s = document.querySelector('[data-slot="' + k + '"]');
+    if (!s) continue;
+    var v = map[k], src = typeof v === 'string' ? v : v.src;
+    var im = new Image();
+    im.src = src;
+    im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || '';
+    s.querySelectorAll(':scope > img').forEach(function (o) { o.remove(); });
+    s.prepend(im);
+  }
+};
+document.querySelectorAll('[data-slot] img').forEach(function (i) {
+  if (i.complete && !i.naturalWidth) i.remove();
+  else i.addEventListener('error', function () { i.remove(); }, { once: true });
+});
+</script>
+</body>
+</html>
