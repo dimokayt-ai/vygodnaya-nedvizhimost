@@ -22,10 +22,9 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
 <script>
-/* Интро вооружается до первой отрисовки: без JS, для вернувшихся и при reduced-motion — не показываем */
+/* Занавес вооружается на каждом запуске (reduced-motion — сразу контент) */
 (function () {
   try {
-    if (sessionStorage.getItem('intro-seen')) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.documentElement.classList.add('intro-arm');
   } catch (e) {}
@@ -396,6 +395,7 @@ async function siteWaves() {
 
   renderer.setAnimationLoop(tick);
   document.documentElement.classList.add('has-waves');
+  window.__wavesReady = true;
   return true;
 }
 
@@ -407,23 +407,25 @@ siteWaves().catch((e) => { console.warn('Живой фон не запустил
   var veil = document.getElementById('intro');
   var armed = veil && document.documentElement.classList.contains('intro-arm');
 
-  /* Карточка героя приезжает слева с 3D-поворотом на каждой загрузке */
-  function heroArrival() {
+  /* Карточка героя стартует от края страницы и приезжает в центр по 3D */
+  var heroPanel = document.querySelector('.hero__text');
+  function heroArrival(tl) {
     if (!window.gsap) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.from('.hero__text', {
-      x: -140, opacity: 0, rotationY: -16,
-      transformPerspective: 1400, transformOrigin: 'right center',
-      duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity', delay: 0.15
-    });
+    var vars = {
+      x: function () { return -(heroPanel.getBoundingClientRect().left + heroPanel.offsetWidth); },
+      rotationY: -16, transformPerspective: 1400, transformOrigin: 'right center',
+      duration: 0.9, ease: 'power3.out', clearProps: 'transform'
+    };
+    if (tl) tl.from(heroPanel, vars, '-=0.35');
+    else gsap.from(heroPanel, Object.assign({ delay: 0.1 }, vars));
   }
-  if (!armed) { window.addEventListener('DOMContentLoaded', heroArrival); return; }
+  if (!armed) { window.addEventListener('DOMContentLoaded', function () { heroArrival(null); }); return; }
 
   var done = false;
   function finish() {
     if (done) return;
     done = true;
-    try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
     if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
   }
   function plainOpen() {
@@ -434,30 +436,34 @@ siteWaves().catch((e) => { console.warn('Живой фон не запустил
   var failsafe = setTimeout(function () {
     if (done) return;
     if (window.gsap) {
-      gsap.killTweensOf([veil, '.intro__brand', '.intro__rule', '.hero__text']);
-      gsap.set('.hero__text', { clearProps: 'all' });
+      gsap.killTweensOf([veil, '.intro__brand', '.intro__rule', heroPanel]);
+      gsap.set(heroPanel, { clearProps: 'all' });
     }
     plainOpen();
-  }, 2000);
+  }, 3000);
 
   function play() {
     if (done) return;
     if (!window.gsap) { plainOpen(); return; }
-    gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: finish })
-      .from('.intro__brand', { opacity: 0, y: 14, duration: 0.4 })
+    var tl = gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: finish });
+    tl.from('.intro__brand', { opacity: 0, y: 14, duration: 0.4 })
       .from('.intro__rule', { scaleX: 0, duration: 0.45, ease: 'power2.inOut' }, '-=0.2')
-      .to(veil, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power3.inOut' }, '-=0.15')
-      /* Панель героя приезжает слева в центр с 3D-глубиной */
-      .from('.hero__text', {
-        x: -140, opacity: 0, rotationY: -16,
-        transformPerspective: 1400, transformOrigin: 'right center',
-        duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity'
-      }, '-=0.35');
+      .to(veil, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power3.inOut' }, '-=0.15');
+    heroArrival(tl);
   }
-  Promise.race([
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-    new Promise(function (r) { setTimeout(r, 350); })
-  ]).then(play);
+  /* Реальная загрузка: шрифты + window load + волны; кап 1с */
+  function wavesReady() {
+    if (window.__wavesReady) return Promise.resolve();
+    return new Promise(function (r) {
+      var n = 0;
+      var iv = setInterval(function () { if (window.__wavesReady || ++n > 10) { clearInterval(iv); r(); } }, 100);
+    });
+  }
+  function realLoad() {
+    var win = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); });
+    return Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), win, wavesReady()]);
+  }
+  Promise.race([realLoad(), new Promise(function (r) { setTimeout(r, 1000); })]).then(play);
 
   /* Панели секций всплывают один раз — единственный скролл-акцент страницы */
   window.addEventListener('DOMContentLoaded', function () {
