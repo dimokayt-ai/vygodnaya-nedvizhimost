@@ -348,9 +348,9 @@ async function siteWaves() {
 
   const uTime = uniform(14);
   const height = (x, y, t) => {
-    const drift = vec2(t.mul(0.05), t.mul(0.035));
+    const drift = vec2(t.mul(0.022), t.mul(0.015));
     const base = mx_fractal_noise_float(vec2(x, y).mul(0.07).add(drift), 2, 2.0, 0.5).mul(1.25);
-    const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(1.4))).mul(0.22);
+    const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(0.8))).mul(0.22);
     return base.add(mid);
   };
 
