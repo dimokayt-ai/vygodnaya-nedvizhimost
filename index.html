@@ -348,9 +348,9 @@ async function siteWaves() {
 
   const uTime = uniform(14);
   const height = (x, y, t) => {
-    const drift = vec2(t.mul(0.022), t.mul(0.015));
+    const drift = vec2(t.mul(0.09), t.mul(0.06));
     const base = mx_fractal_noise_float(vec2(x, y).mul(0.07).add(drift), 2, 2.0, 0.5).mul(1.25);
-    const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(0.8))).mul(0.22);
+    const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(1.6))).mul(0.24);
     return base.add(mid);
   };
 
@@ -379,6 +379,7 @@ async function siteWaves() {
     const now = performance.now();
     uTime.value += Math.min((now - last) / 1000, 0.05);
     last = now;
+    sea.position.y = -1.2 + Math.sin(uTime.value * 0.5) * 0.3;
     renderer.render(scene, camera);
   };
 
@@ -405,7 +406,19 @@ siteWaves().catch((e) => { console.warn('Живой фон не запустил
 (function () {
   var veil = document.getElementById('intro');
   var armed = veil && document.documentElement.classList.contains('intro-arm');
-  if (!armed) return;
+
+  /* Карточка героя приезжает слева с 3D-поворотом на каждой загрузке */
+  function heroArrival() {
+    if (!window.gsap) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.from('.hero__text', {
+      x: -140, opacity: 0, rotationY: -16,
+      transformPerspective: 1400, transformOrigin: 'right center',
+      duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity', delay: 0.15
+    });
+  }
+  if (!armed) { window.addEventListener('DOMContentLoaded', heroArrival); return; }
+
   var done = false;
   function finish() {
     if (done) return;

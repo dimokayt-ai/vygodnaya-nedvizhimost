@@ -108,7 +108,7 @@ main { position: relative; z-index: 1; }
 /* Hero: море как визуал, текст на вуали */
 .hero { min-height: calc(100svh - 76px); min-height: calc(100dvh - 76px); display: flex; align-items: center; padding-block: var(--space-xl) var(--space-xl); }
 .hero::before { content: none; }
-.hero__in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); align-items: center; max-width: 720px; margin-inline: 0; }
+.hero__in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); align-items: center; max-width: 720px; margin-inline: auto; }
 .hero__text { display: grid; gap: var(--space-lg); justify-items: start; padding: var(--space-xl); border-radius: var(--radius-panel); background: var(--color-paper); box-shadow: var(--shadow-card); }
 .hero__lead { font-size: var(--text-lead); line-height: 1.5; color: var(--color-ink-2); max-width: 44ch; }
 .hero__call { font-size: var(--text-md); color: var(--color-ink-2); }
