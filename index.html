@@ -420,9 +420,12 @@ siteWaves().catch((e) => { console.warn('Живой фон не запустил
   }
   var failsafe = setTimeout(function () {
     if (done) return;
-    if (window.gsap) { gsap.killTweensOf([veil, '.intro__brand', '.intro__rule']); }
+    if (window.gsap) {
+      gsap.killTweensOf([veil, '.intro__brand', '.intro__rule', '.hero__text']);
+      gsap.set('.hero__text', { clearProps: 'all' });
+    }
     plainOpen();
-  }, 1250);
+  }, 2000);
 
   function play() {
     if (done) return;
@@ -430,7 +433,13 @@ siteWaves().catch((e) => { console.warn('Живой фон не запустил
     gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: finish })
       .from('.intro__brand', { opacity: 0, y: 14, duration: 0.4 })
       .from('.intro__rule', { scaleX: 0, duration: 0.45, ease: 'power2.inOut' }, '-=0.2')
-      .to(veil, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power3.inOut' }, '-=0.15');
+      .to(veil, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power3.inOut' }, '-=0.15')
+      /* Панель героя приезжает слева в центр с 3D-глубиной */
+      .from('.hero__text', {
+        x: -140, opacity: 0, rotationY: -16,
+        transformPerspective: 1400, transformOrigin: 'right center',
+        duration: 0.9, ease: 'power3.out', clearProps: 'transform,opacity'
+      }, '-=0.35');
   }
   Promise.race([
     document.fonts ? document.fonts.ready : Promise.resolve(),
