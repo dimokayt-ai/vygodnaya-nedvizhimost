@@ -325,7 +325,7 @@ async function siteWaves() {
 
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   await renderer.init();
@@ -385,6 +385,12 @@ async function siteWaves() {
   document.addEventListener('visibilitychange', () => {
     renderer.setAnimationLoop(document.hidden ? null : tick);
     if (!document.hidden) last = performance.now();
+  });
+
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false);
   });
 
   renderer.setAnimationLoop(tick);
