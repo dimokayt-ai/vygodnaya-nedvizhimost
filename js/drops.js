@@ -15,9 +15,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (document.hidden || live >= 6) return;
     var d = document.createElement('span');
     d.className = 'drop';
-    var size = 22 + Math.random() * 14;
+    var size = 24 + Math.random() * 16;
     d.style.width = size.toFixed(1) + 'px';
-    d.style.height = (size * 1.3).toFixed(1) + 'px';
+    d.style.height = (size * 1.55).toFixed(1) + 'px';
     d.style.left = (3 + Math.random() * 93).toFixed(1) + 'vw';
     layer.appendChild(d);
     live++;
