@@ -9,7 +9,7 @@ async function siteWaves() {
   if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
 
   const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -60,10 +60,14 @@ async function siteWaves() {
   scene.add(sea);
 
   let last = performance.now();
+  let acc = 0;
   const tick = () => {
     const now = performance.now();
-    uTime.value += Math.min((now - last) / 1000, 0.05);
+    acc += Math.min((now - last) / 1000, 0.1);
     last = now;
+    if (acc < 1 / 30) return; /* морю хватает 30 к/с — вдвое меньше работы GPU */
+    uTime.value += acc;
+    acc = 0;
     sea.position.y = -1.2 + Math.sin(uTime.value * 0.5) * 0.3;
     renderer.render(scene, camera);
   };
