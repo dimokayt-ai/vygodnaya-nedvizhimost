@@ -15,7 +15,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (document.hidden || live >= 6) return;
     var d = document.createElement('span');
     d.className = 'drop';
-    var size = 24 + Math.random() * 16;
+    var size = 12 + Math.random() * 8;
     d.style.width = size.toFixed(1) + 'px';
     d.style.height = (size * 1.55).toFixed(1) + 'px';
     d.style.left = (3 + Math.random() * 93).toFixed(1) + 'vw';
@@ -54,11 +54,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     })(born);
   }
 
-  function loop() {
+  /* Капли только при прокрутке ВНИЗ: вниз — капают, вверх и без движения — нет */
+  var lastScrollY = scrollY;
+  addEventListener('scroll', function () {
+    var down = scrollY > lastScrollY;
+    lastScrollY = scrollY;
+    if (!down || document.hidden || live >= 6) return;
     spawn();
-    if (Math.random() < 0.4) setTimeout(spawn, 600 + Math.random() * 700);
-    setTimeout(loop, 1400 + Math.random() * 1400);
-  }
-
-  setTimeout(loop, 700);
+    if (Math.random() < 0.35) setTimeout(spawn, 120);
+  }, { passive: true });
 }
