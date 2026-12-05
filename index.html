@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'self'; base-uri 'self'">
 <title>Выгодная недвижимость, риэлтор в Ростове-на-Дону</title>
 <meta name="description" content="Подбор, продажа и обмен жилья в Ростове-на-Дону, Батайске и Аксае. Документы проверяю до задатка, помогаю с ипотекой, торгуюсь. Демо-страница: данные условные.">
 <link rel="canonical" href="https://dimokayt-ai.github.io/vygodnaya-nedvizhimost/">
@@ -19,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Golos+Text:wght@400;600&display=swap">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
+<script src="js/gsap.min.js" defer></script>
+<script src="js/ScrollTrigger.min.js" defer></script>
 <script>
 /* Занавес вооружается на каждом запуске (reduced-motion — сразу контент) */
 (function () {
@@ -306,231 +307,14 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
-    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.webgpu.js",
-    "three/tsl": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.tsl.js"
+    "three": "./js/vendor/three.webgpu.js",
+    "three/webgpu": "./js/vendor/three.webgpu.js",
+    "three/tsl": "./js/vendor/three.tsl.js"
   }
 }
 </script>
-<script type="module">
-import * as THREE from 'three';
-import { positionLocal, color, uniform, float, vec2, vec3, mix, smoothstep, normalize, mx_noise_float, mx_fractal_noise_float } from 'three/tsl';
+<script type="module" src="js/waves.js"></script>
 
-/* Живой фон сайта: мягкие волны в палитре Дона.
-   Фолбэк честный: без WebGPU/WebGL или при reduced-motion остаётся спокойная бумага. */
-async function siteWaves() {
-  const canvas = document.getElementById('site-waves');
-  if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.setSize(innerWidth, innerHeight, false);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  await renderer.init();
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf4efe7);
-  scene.fog = new THREE.Fog(0xf4efe7, 13, 30);
-
-  const camera = new THREE.PerspectiveCamera(44, innerWidth / innerHeight, 0.1, 80);
-  camera.position.set(0, 3.2, 14.5);
-  camera.lookAt(0, 0.3, 0);
-
-  const sun = new THREE.DirectionalLight(0xffe7c4, 3.0);
-  sun.position.set(-10, 4.4, 7);
-  scene.add(sun);
-  scene.add(new THREE.HemisphereLight(0xf4efe7, 0x4a3a2c, 0.65));
-  const lift = new THREE.DirectionalLight(0xe6e0d2, 0.5);
-  lift.position.set(8, 2.6, 9);
-  scene.add(lift);
-
-  const uTime = uniform(14);
-  const height = (x, y, t) => {
-    const drift = vec2(t.mul(0.09), t.mul(0.06));
-    const base = mx_fractal_noise_float(vec2(x, y).mul(0.07).add(drift), 2, 2.0, 0.5).mul(1.25);
-    const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(1.6))).mul(0.24);
-    return base.add(mid);
-  };
-
-  const geo = new THREE.PlaneGeometry(72, 38, 280, 160);
-  const eps = 0.16;
-  const x = positionLocal.x, y = positionLocal.y;
-  const h = height(x, y, uTime);
-  const hx2 = height(x.add(eps), y, uTime);
-  const hy2 = height(x, y.add(eps), uTime);
-  const dx = hx2.sub(h).div(eps), dy = hy2.sub(h).div(eps);
-
-  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.94, metalness: 0 });
-  mat.positionNode = positionLocal.add(vec3(0, 0, h));
-  mat.normalNode = normalize(vec3(dx.negate(), dy.negate(), float(1)));
-  const shade = smoothstep(float(-1.0), float(1.1), h);
-  const sand = mix(mix(color(0x8f5f42), color(0xc7996e), shade), color(0xe9cda6), smoothstep(float(0.7), float(1.3), h));
-  mat.colorNode = sand;
-
-  const sea = new THREE.Mesh(geo, mat);
-  sea.rotation.x = -Math.PI / 2;
-  sea.position.y = -1.2;
-  scene.add(sea);
-
-  let last = performance.now();
-  const tick = () => {
-    const now = performance.now();
-    uTime.value += Math.min((now - last) / 1000, 0.05);
-    last = now;
-    sea.position.y = -1.2 + Math.sin(uTime.value * 0.5) * 0.3;
-    renderer.render(scene, camera);
-  };
-
-  document.addEventListener('visibilitychange', () => {
-    renderer.setAnimationLoop(document.hidden ? null : tick);
-    if (!document.hidden) last = performance.now();
-  });
-
-  addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight, false);
-  });
-
-  renderer.setAnimationLoop(tick);
-  document.documentElement.classList.add('has-waves');
-  window.__wavesReady = true;
-  return true;
-}
-
-siteWaves().catch((e) => { console.warn('Живой фон не запустился, остаётся бумага:', e && e.message ? e.message : e); });
-</script>
-<script>
-/* Интро и один скролл-акцент. Занавес: бренд, линейка, подъём — около 1,35 с. Кап 2 с даже без GSAP. */
-(function () {
-  var veil = document.getElementById('intro');
-  var armed = veil && document.documentElement.classList.contains('intro-arm');
-
-  /* Карточка героя стартует от края страницы и приезжает в центр по 3D */
-  var heroPanel = document.querySelector('.hero__text');
-  function heroArrival(tl) {
-    if (!window.gsap) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var vars = {
-      x: function () { return -(heroPanel.getBoundingClientRect().left + heroPanel.offsetWidth); },
-      rotationY: -16, transformPerspective: 1400, transformOrigin: 'right center',
-      duration: 0.9, ease: 'power3.out', clearProps: 'transform'
-    };
-    if (tl) tl.from(heroPanel, vars, '-=0.35');
-    else gsap.from(heroPanel, Object.assign({ delay: 0.1 }, vars));
-  }
-  if (!armed) { window.addEventListener('DOMContentLoaded', function () { heroArrival(null); }); return; }
-
-  var done = false;
-  function finish() {
-    if (done) return;
-    done = true;
-    if (veil && veil.parentNode) veil.parentNode.removeChild(veil);
-  }
-  function plainOpen() {
-    veil.style.transition = 'opacity 300ms ease-out';
-    veil.style.opacity = '0';
-    setTimeout(finish, 320);
-  }
-  var failsafe = setTimeout(function () {
-    if (done) return;
-    if (window.gsap) {
-      gsap.killTweensOf([veil, '.intro__brand', '.intro__rule', heroPanel]);
-      gsap.set(heroPanel, { clearProps: 'all' });
-    }
-    plainOpen();
-  }, 3000);
-
-  function play() {
-    if (done) return;
-    if (!window.gsap) { plainOpen(); return; }
-    var tl = gsap.timeline({ defaults: { ease: 'power2.out' }, onComplete: finish });
-    tl.from('.intro__brand', { opacity: 0, y: 14, duration: 0.4 })
-      .from('.intro__rule', { scaleX: 0, duration: 0.45, ease: 'power2.inOut' }, '-=0.2')
-      .to(veil, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power3.inOut' }, '-=0.15');
-    heroArrival(tl);
-  }
-  /* Реальная загрузка: шрифты + window load + волны; кап 1с */
-  function wavesReady() {
-    if (window.__wavesReady) return Promise.resolve();
-    return new Promise(function (r) {
-      var n = 0;
-      var iv = setInterval(function () { if (window.__wavesReady || ++n > 10) { clearInterval(iv); r(); } }, 100);
-    });
-  }
-  function realLoad() {
-    var win = document.readyState === 'complete' ? Promise.resolve() : new Promise(function (r) { window.addEventListener('load', r, { once: true }); });
-    return Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), win, wavesReady()]);
-  }
-  Promise.race([realLoad(), new Promise(function (r) { setTimeout(r, 1000); })]).then(play);
-
-  /* Панели секций всплывают один раз — единственный скролл-акцент страницы */
-  window.addEventListener('DOMContentLoaded', function () {
-    if (!window.gsap || !window.ScrollTrigger) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    var panels = '.services .container, .steps .container, .lots .container, .districts .container, .about .container, .faq .container';
-    gsap.set(panels, { opacity: 0, y: 24 });
-    ScrollTrigger.batch(panels, {
-      start: 'top 88%', once: true,
-      onEnter: function (batch) { gsap.to(batch, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out', stagger: 0.12, overwrite: true }); }
-    });
-  });
-})();
-</script>
-<script>
-document.querySelectorAll('input[type="tel"]').forEach(function (input) {
-  input.addEventListener('input', function () {
-    var d = input.value.replace(/\D/g, '');
-    if (!d) { input.value = ''; return; }
-    if (d[0] === '8') { d = '7' + d.slice(1); }
-    if (d[0] !== '7') { d = '7' + d; }
-    d = d.slice(0, 11);
-    var out = '+7';
-    if (d.length > 1) { out += ' (' + d.slice(1, 4); }
-    if (d.length >= 5) { out += ') ' + d.slice(4, 7); }
-    if (d.length >= 8) { out += '-' + d.slice(7, 9); }
-    if (d.length >= 10) { out += '-' + d.slice(9, 11); }
-    input.value = out;
-  });
-});
-
-document.querySelectorAll('form[data-endpoint]').forEach(function (form) {
-  var tel = form.querySelector('input[type="tel"]');
-  var help = form.querySelector('.form__help');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var digits = tel.value.replace(/\D/g, '');
-    var ok = digits.length === 11;
-    tel.toggleAttribute('aria-invalid', !ok);
-    tel.setAttribute('aria-describedby', 'help-note');
-    help.id = help.id || 'help-note';
-    if (!ok) {
-      help.textContent = 'Проверьте номер: нужно 11 цифр, например +7 (900) 123-45-67.';
-      tel.focus();
-      return;
-    }
-    help.textContent = 'Ничего не отправлено: это демо-страница, форма не подключена к серверу.';
-  });
-});
-
-window.hallmarkSlots = function (map) {
-  for (var k in map) {
-    var s = document.querySelector('[data-slot="' + k + '"]');
-    if (!s) continue;
-    var v = map[k], src = typeof v === 'string' ? v : v.src;
-    var im = new Image();
-    im.src = src;
-    im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || '';
-    s.querySelectorAll(':scope > img').forEach(function (o) { o.remove(); });
-    s.prepend(im);
-  }
-};
-document.querySelectorAll('[data-slot] img').forEach(function (i) {
-  if (i.complete && !i.naturalWidth) i.remove();
-  else i.addEventListener('error', function () { i.remove(); }, { once: true });
-});
-</script>
+<script src="js/site.js" defer></script>
 </body>
 </html>
