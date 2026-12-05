@@ -76,6 +76,51 @@
 })();
 
 
+/* Стеклянные капли при прокрутке: появляются от скорости скролла, стекают вниз.
+   Только transform и opacity; максимум 7 капель; reduced-motion — выключено. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var layer = document.createElement('div');
+  layer.className = 'drips';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+
+  var lastY = scrollY, lastT = performance.now(), cooldown = 0;
+
+  function spawn() {
+    var d = document.createElement('span');
+    d.className = 'drop';
+    var size = 7 + Math.random() * 9;
+    d.style.width = size.toFixed(1) + 'px';
+    d.style.height = (size * 1.35).toFixed(1) + 'px';
+    d.style.left = (4 + Math.random() * 92).toFixed(1) + 'vw';
+    layer.appendChild(d);
+    var born = performance.now();
+    var fall = 750 + Math.random() * 900;
+    (function step(now) {
+      var t = (now - born) / fall;
+      if (t >= 1) { d.remove(); return; }
+      var y = -26 + t * (innerHeight + 52);
+      d.style.transform = 'translateY(' + y.toFixed(1) + 'px) scaleY(' + (1.18 - Math.min(t, 0.25) * 0.3).toFixed(3) + ')';
+      d.style.opacity = t > 0.85 ? (1 - (t - 0.85) / 0.15).toFixed(2) : '1';
+      requestAnimationFrame(step);
+    })(born);
+  }
+
+  addEventListener('scroll', function () {
+    var now = performance.now();
+    var v = Math.abs(scrollY - lastY) / Math.min(Math.max(now - lastT, 16), 60);
+    lastY = scrollY;
+    lastT = now;
+    if (v > 0.35 && now > cooldown && layer.childElementCount < 7) {
+      cooldown = now + 90;
+      spawn();
+      if (v > 0.9) setTimeout(spawn, 130);
+    }
+  }, { passive: true });
+})();
+
+/* Маска телефона и честные демо-формы */
 document.querySelectorAll('input[type="tel"]').forEach(function (input) {
   input.addEventListener('input', function () {
     var d = input.value.replace(/\D/g, '');
