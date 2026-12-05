@@ -12,10 +12,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   var live = 0;
 
   function spawn() {
-    if (document.hidden || live >= 5) return;
+    if (document.hidden || live >= 6) return;
     var d = document.createElement('span');
     d.className = 'drop';
-    var size = 18 + Math.random() * 14;
+    var size = 22 + Math.random() * 14;
     d.style.width = size.toFixed(1) + 'px';
     d.style.height = (size * 1.3).toFixed(1) + 'px';
     d.style.left = (3 + Math.random() * 93).toFixed(1) + 'vw';
@@ -25,8 +25,9 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var glass = createGlass(d, {
       mode: 'backdrop',
       fit: true,
-      radius: size * 0.5,
-      refraction: 12,
+      clip: true,
+      radius: size * 0.55,
+      refraction: 14,
       bezel: 0.75,
       curvature: 3,
       chroma: 0.16,
@@ -37,11 +38,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
     var born = performance.now();
     var fall = 2600 + Math.random() * 1600;
+    var phase = Math.random() * 6.28;
 
     (function step(now) {
       if (!d.isConnected) return;
       var t = Math.min((now - born) / fall, 1);
-      d.style.transform = 'translateY(' + (-40 + t * (innerHeight + 80)).toFixed(1) + 'px) scaleY(' + (1.12 - Math.min(t, 0.2) * 0.18).toFixed(3) + ')';
+      var x = Math.sin(t * Math.PI * 2 + phase) * 7;
+      d.style.transform = 'translate(' + x.toFixed(1) + 'px, ' + (-44 + t * (innerHeight + 88)).toFixed(1) + 'px) scaleY(' + (1.12 - Math.min(t, 0.2) * 0.18).toFixed(3) + ')';
       d.style.opacity = t > 0.9 ? (1 - (t - 0.9) / 0.1).toFixed(2) : '1';
       if (t < 1) { requestAnimationFrame(step); }
       else {
@@ -55,8 +58,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   function loop() {
     spawn();
     if (Math.random() < 0.4) setTimeout(spawn, 600 + Math.random() * 700);
-    setTimeout(loop, 1700 + Math.random() * 1700);
+    setTimeout(loop, 1400 + Math.random() * 1400);
   }
 
-  setTimeout(loop, 900);
+  setTimeout(loop, 700);
 }
