@@ -32,11 +32,14 @@ async function siteWaves() {
   scene.add(lift);
 
   const uTime = uniform(14);
+  const uScroll = uniform(0);
+  let scrollTarget = 0;
   const height = (x, y, t) => {
     const drift = vec2(t.mul(0.09), t.mul(0.06));
     const base = mx_fractal_noise_float(vec2(x, y).mul(0.07).add(drift), 2, 2.0, 0.5).mul(1.25);
     const mid = mx_noise_float(vec2(x.mul(0.75).sub(y.mul(0.3)), y.mul(0.7)).add(drift.mul(1.6))).mul(0.24);
-    return base.add(mid);
+    const churn = mx_noise_float(vec2(x.mul(1.5).add(y.mul(0.4)), y.mul(1.3)).add(drift.mul(2.4))).mul(0.6).mul(uScroll);
+    return base.add(mid).add(churn);
   };
 
   const geo = new THREE.PlaneGeometry(72, 38, 280, 160);
@@ -68,7 +71,8 @@ async function siteWaves() {
     if (acc < 1 / 30) return; /* морю хватает 30 к/с — вдвое меньше работы GPU */
     uTime.value += acc;
     acc = 0;
-    sea.position.y = -1.2 + Math.sin(uTime.value * 0.5) * 0.3;
+    uScroll.value += (scrollTarget - uScroll.value) * 0.08;
+    sea.position.y = -1.2 + Math.sin(uTime.value * 0.5) * 0.3 + uScroll.value * 1.25;
     renderer.render(scene, camera);
   };
 
@@ -82,6 +86,10 @@ async function siteWaves() {
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight, false);
   });
+
+  const setScroll = () => { scrollTarget = Math.min(scrollY / (innerHeight * 1.15), 1); };
+  setScroll();
+  addEventListener('scroll', setScroll, { passive: true });
 
   renderer.setAnimationLoop(tick);
   document.documentElement.classList.add('has-waves');
