@@ -90,19 +90,19 @@
   function spawn() {
     var d = document.createElement('span');
     d.className = 'drop';
-    var size = 7 + Math.random() * 9;
+    var size = 16 + Math.random() * 15;
     d.style.width = size.toFixed(1) + 'px';
-    d.style.height = (size * 1.35).toFixed(1) + 'px';
-    d.style.left = (4 + Math.random() * 92).toFixed(1) + 'vw';
+    d.style.height = (size * 1.28).toFixed(1) + 'px';
+    d.style.left = (3 + Math.random() * 93).toFixed(1) + 'vw';
     layer.appendChild(d);
     var born = performance.now();
-    var fall = 750 + Math.random() * 900;
+    var fall = 900 + Math.random() * 900;
     (function step(now) {
       var t = (now - born) / fall;
       if (t >= 1) { d.remove(); return; }
-      var y = -26 + t * (innerHeight + 52);
-      d.style.transform = 'translateY(' + y.toFixed(1) + 'px) scaleY(' + (1.18 - Math.min(t, 0.25) * 0.3).toFixed(3) + ')';
-      d.style.opacity = t > 0.85 ? (1 - (t - 0.85) / 0.15).toFixed(2) : '1';
+      var y = -38 + t * (innerHeight + 76);
+      d.style.transform = 'translateY(' + y.toFixed(1) + 'px) scaleY(' + (1.16 - Math.min(t, 0.25) * 0.26).toFixed(3) + ')';
+      d.style.opacity = t > 0.88 ? (1 - (t - 0.88) / 0.12).toFixed(2) : '1';
       requestAnimationFrame(step);
     })(born);
   }
@@ -112,10 +112,10 @@
     var v = Math.abs(scrollY - lastY) / Math.min(Math.max(now - lastT, 16), 60);
     lastY = scrollY;
     lastT = now;
-    if (v > 0.35 && now > cooldown && layer.childElementCount < 7) {
-      cooldown = now + 90;
+    if (v > 0.35 && now > cooldown && layer.childElementCount < 11) {
+      cooldown = now + 70;
       spawn();
-      if (v > 0.9) setTimeout(spawn, 130);
+      if (v > 0.9) setTimeout(spawn, 110);
     }
   }, { passive: true });
 })();
