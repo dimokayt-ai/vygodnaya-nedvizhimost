@@ -25,8 +25,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var glass = createGlass(d, {
       mode: 'backdrop',
       fit: true,
-      clip: true,
-      radius: size * 0.55,
+      radius: size * 0.5,
       refraction: 14,
       bezel: 0.75,
       curvature: 3,
